@@ -4,8 +4,11 @@ import {
   Param,
   NotFoundException,
   ParseUUIDPipe,
+  Body,
+  Post,
 } from '@nestjs/common';
 import { UsersService, userWithoutPassword } from './user.service';
+import { CreateUserDto } from './dto/user-dto';
 
 @Controller('user')
 export class UsersController {
@@ -27,5 +30,11 @@ export class UsersController {
     }
 
     return user;
+  }
+
+  @Post()
+  create(@Body() createUserDto: CreateUserDto): userWithoutPassword {
+    const userToReturn = this.usersService.createUser(createUserDto);
+    return userToReturn;
   }
 }

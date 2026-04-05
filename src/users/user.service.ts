@@ -1,4 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { randomUUID } from 'crypto';
+import { CreateUserDto, UserRole } from './dto/user-dto';
 export interface User {
   id: string; // uuid v4
   login: string;
@@ -43,5 +45,24 @@ export class UsersService {
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };
+  }
+
+  createUser(createUserDto: CreateUserDto): userWithoutPassword {
+    if (this.users.find((u) => u.login === createUserDto.login)) {
+      throw new BadRequestException('User with this login already exists');
+    }
+
+    const newUser: User = {
+      ...createUserDto,
+      role: createUserDto.role || UserRole.VIEWER,
+      id: randomUUID(),
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+
+    this.users.push(newUser);
+
+    const { id, role, createdAt, updatedAt } = newUser;
+    return { id, login: newUser.login, role, createdAt, updatedAt };
   }
 }
