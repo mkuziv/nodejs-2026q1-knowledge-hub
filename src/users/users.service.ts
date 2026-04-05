@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { CreateUserDto, UpdatePasswordDto } from './dto/user-dto';
-import { User, PublicUser, UserRole } from './user.model';
+import { User, PublicUser, UserRole } from './users.model';
 
 @Injectable()
 export class UsersService {

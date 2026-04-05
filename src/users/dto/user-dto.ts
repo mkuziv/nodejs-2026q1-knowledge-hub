@@ -1,5 +1,5 @@
 import { IsString, IsEnum, IsOptional } from 'class-validator';
-import { UserRole } from '../user.model';
+import { UserRole } from '../users.model';
 
 export class CreateUserDto {
   @IsString()

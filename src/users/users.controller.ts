@@ -11,9 +11,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import { UsersService } from './user.service';
+import { UsersService } from './users.service';
 import { CreateUserDto, UpdatePasswordDto } from './dto/user-dto';
-import { PublicUser } from './user.model';
+import { PublicUser } from './users.model';
 
 @Controller('user')
 export class UsersController {
