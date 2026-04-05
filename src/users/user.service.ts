@@ -5,29 +5,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { randomUUID } from 'crypto';
-import { CreateUserDto, UserRole, UpdatePasswordDto } from './dto/user-dto';
-export interface User {
-  id: string; // uuid v4
-  login: string;
-  password: string;
-  role: 'admin' | 'editor' | 'viewer';
-  createdAt: number; // timestamp of creation
-  updatedAt: number; // timestamp of last update
-}
-
-export interface userWithoutPassword {
-  id: string; // uuid v4
-  login: string;
-  role: 'admin' | 'editor' | 'viewer';
-  createdAt: number; // timestamp of creation
-  updatedAt: number; // timestamp of last update
-}
+import { CreateUserDto, UpdatePasswordDto } from './dto/user-dto';
+import { User, PublicUser, UserRole } from './user.model';
 
 @Injectable()
 export class UsersService {
   users: User[] = [];
 
-  getUsers(): userWithoutPassword[] {
+  getUsers(): PublicUser[] {
     return this.users.map((user) => ({
       id: user.id,
       login: user.login,
@@ -37,7 +22,7 @@ export class UsersService {
     }));
   }
 
-  getUser(id: string): userWithoutPassword | null {
+  getUser(id: string): PublicUser | null {
     const user = this.users.find((user) => user.id === id);
     if (!user) {
       return null;
@@ -52,7 +37,7 @@ export class UsersService {
     };
   }
 
-  createUser(createUserDto: CreateUserDto): userWithoutPassword {
+  createUser(createUserDto: CreateUserDto): PublicUser {
     if (this.users.find((u) => u.login === createUserDto.login)) {
       throw new BadRequestException('User with this login already exists');
     }
@@ -71,7 +56,7 @@ export class UsersService {
     return { id, login: newUser.login, role, createdAt, updatedAt };
   }
 
-  updatePassword(id: string, dto: UpdatePasswordDto): userWithoutPassword {
+  updatePassword(id: string, dto: UpdatePasswordDto): PublicUser {
     const user = this.users.find((u) => u.id === id);
     if (!user) throw new NotFoundException(`User with id ${id} not found`);
     if (user.password !== dto.oldPassword)

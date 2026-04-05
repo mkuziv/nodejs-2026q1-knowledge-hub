@@ -9,22 +9,23 @@ import {
   Put,
   Delete,
 } from '@nestjs/common';
-import { UsersService, userWithoutPassword } from './user.service';
+import { UsersService } from './user.service';
 import { CreateUserDto, UpdatePasswordDto } from './dto/user-dto';
+import { PublicUser } from './user.model';
 
 @Controller('user')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  findAllUsers(): userWithoutPassword[] {
+  findAllUsers(): PublicUser[] {
     return this.usersService.getUsers();
   }
 
   @Get(':id')
   findUserById(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
-  ): userWithoutPassword {
+  ): PublicUser {
     const user = this.usersService.getUser(id);
 
     if (!user) {
@@ -35,7 +36,7 @@ export class UsersController {
   }
 
   @Post()
-  create(@Body() createUserDto: CreateUserDto): userWithoutPassword {
+  create(@Body() createUserDto: CreateUserDto): PublicUser {
     const userToReturn = this.usersService.createUser(createUserDto);
     return userToReturn;
   }
@@ -44,7 +45,7 @@ export class UsersController {
   updatePassword(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Body() dto: UpdatePasswordDto,
-  ): userWithoutPassword {
+  ): PublicUser {
     return this.usersService.updatePassword(id, dto);
   }
 
