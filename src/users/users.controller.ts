@@ -14,7 +14,9 @@ import {
 import { UsersService } from './users.service';
 import { CreateUserDto, UpdatePasswordDto } from './dto/user-dto';
 import { PublicUser } from './users.model';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('users')
 @Controller('user')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}

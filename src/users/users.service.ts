@@ -7,9 +7,15 @@ import {
 import { randomUUID } from 'crypto';
 import { CreateUserDto, UpdatePasswordDto } from './dto/user-dto';
 import { User, PublicUser, UserRole } from './users.model';
+import { CommentsService } from 'src/comments/comments.service';
+import { ArticlesService } from 'src/articles/articles.service';
 
 @Injectable()
 export class UsersService {
+  constructor(
+    private readonly commentsService: CommentsService,
+    private readonly articlesService: ArticlesService,
+  ) {}
   users: User[] = [];
 
   getUsers(): PublicUser[] {
@@ -74,6 +80,9 @@ export class UsersService {
     const index = this.users.findIndex((u) => u.id === id);
     if (index === -1)
       throw new NotFoundException(`User with id ${id} not found`);
+    this.commentsService.deleteCommentsByUserId(id);
+
+    this.articlesService.updateArticlesForDeletedUser(id);
 
     this.users.splice(index, 1);
   }

@@ -2,9 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Article, ArticleStatus } from './articles.model';
 import { randomUUID } from 'crypto';
 import { CreateArticleDto, UpdateArticleDto } from './dto/article-dto';
+import { CategoryService } from '../categories/categories.service';
 
 @Injectable()
 export class ArticlesService {
+  constructor(private readonly categoryService: CategoryService) {}
   articles: Article[] = [];
 
   getArticles(filter?: {
@@ -37,6 +39,11 @@ export class ArticlesService {
   }
 
   createArticle(dto: CreateArticleDto): Article {
+    const category = this.categoryService.getCategory(dto.categoryId);
+    if (!category) {
+      throw new NotFoundException('Category not found');
+    }
+
     const newArticle: Article = {
       id: randomUUID(),
       title: dto.title,
@@ -58,6 +65,13 @@ export class ArticlesService {
     if (!article)
       throw new NotFoundException(`Article with id ${id} not found`);
 
+    if (dto.categoryId) {
+      const category = this.categoryService.getCategory(dto.categoryId); // Перевіряємо категорію
+      if (!category) {
+        throw new NotFoundException('Category not found');
+      }
+    }
+
     Object.assign(article, dto, { updatedAt: Date.now() });
     return article;
   }
@@ -67,5 +81,13 @@ export class ArticlesService {
     if (index === -1)
       throw new NotFoundException(`Article with id ${id} not found`);
     this.articles.splice(index, 1);
+  }
+
+  updateArticlesForDeletedUser(userId: string): void {
+    this.articles.forEach((article) => {
+      if (article.authorId === userId) {
+        article.authorId = null;
+      }
+    });
   }
 }

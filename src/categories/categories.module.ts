@@ -5,5 +5,6 @@ import { CategoryService } from './categories.service';
 @Module({
   controllers: [CategoryController],
   providers: [CategoryService],
+  exports: [CategoryService],
 })
 export class CategoryModule {}

@@ -60,4 +60,10 @@ export class CommentsService {
       throw new NotFoundException(`Comment with id ${id} not found`);
     this.comments.splice(index, 1);
   }
+
+  deleteCommentsByUserId(userId: string): void {
+    this.comments = this.comments.filter(
+      (comment) => comment.authorId !== userId,
+    );
+  }
 }
