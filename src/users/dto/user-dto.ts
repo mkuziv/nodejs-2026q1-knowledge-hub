@@ -19,3 +19,10 @@ export class CreateUserDto {
   })
   role?: UserRole;
 }
+export class UpdatePasswordDto {
+  @IsString()
+  oldPassword: string;
+
+  @IsString()
+  newPassword: string;
+}

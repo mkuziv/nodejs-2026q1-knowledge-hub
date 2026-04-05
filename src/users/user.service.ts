@@ -1,6 +1,11 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { randomUUID } from 'crypto';
-import { CreateUserDto, UserRole } from './dto/user-dto';
+import { CreateUserDto, UserRole, UpdatePasswordDto } from './dto/user-dto';
 export interface User {
   id: string; // uuid v4
   login: string;
@@ -64,5 +69,18 @@ export class UsersService {
 
     const { id, role, createdAt, updatedAt } = newUser;
     return { id, login: newUser.login, role, createdAt, updatedAt };
+  }
+
+  updatePassword(id: string, dto: UpdatePasswordDto): userWithoutPassword {
+    const user = this.users.find((u) => u.id === id);
+    if (!user) throw new NotFoundException(`User with id ${id} not found`);
+    if (user.password !== dto.oldPassword)
+      throw new ForbiddenException('Old password is incorrect');
+
+    user.password = dto.newPassword;
+    user.updatedAt = Date.now();
+
+    const { id: userId, role, createdAt, updatedAt } = user;
+    return { id: userId, login: user.login, role, createdAt, updatedAt };
   }
 }

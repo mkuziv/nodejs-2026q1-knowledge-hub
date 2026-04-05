@@ -6,9 +6,10 @@ import {
   ParseUUIDPipe,
   Body,
   Post,
+  Put,
 } from '@nestjs/common';
 import { UsersService, userWithoutPassword } from './user.service';
-import { CreateUserDto } from './dto/user-dto';
+import { CreateUserDto, UpdatePasswordDto } from './dto/user-dto';
 
 @Controller('user')
 export class UsersController {
@@ -36,5 +37,13 @@ export class UsersController {
   create(@Body() createUserDto: CreateUserDto): userWithoutPassword {
     const userToReturn = this.usersService.createUser(createUserDto);
     return userToReturn;
+  }
+
+  @Put(':id')
+  updatePassword(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Body() dto: UpdatePasswordDto,
+  ): userWithoutPassword {
+    return this.usersService.updatePassword(id, dto);
   }
 }
