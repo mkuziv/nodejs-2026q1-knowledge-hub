@@ -83,4 +83,12 @@ export class UsersService {
     const { id: userId, role, createdAt, updatedAt } = user;
     return { id: userId, login: user.login, role, createdAt, updatedAt };
   }
+
+  deleteUser(id: string): void {
+    const index = this.users.findIndex((u) => u.id === id);
+    if (index === -1)
+      throw new NotFoundException(`User with id ${id} not found`);
+
+    this.users.splice(index, 1);
+  }
 }
