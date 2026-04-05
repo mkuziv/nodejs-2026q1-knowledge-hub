@@ -8,6 +8,8 @@ import {
   Post,
   Put,
   Delete,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { UsersService } from './user.service';
 import { CreateUserDto, UpdatePasswordDto } from './dto/user-dto';
@@ -50,6 +52,7 @@ export class UsersController {
   }
 
   @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
   deleteUser(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
   ): void {

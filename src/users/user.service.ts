@@ -59,14 +59,15 @@ export class UsersService {
   updatePassword(id: string, dto: UpdatePasswordDto): PublicUser {
     const user = this.users.find((u) => u.id === id);
     if (!user) throw new NotFoundException(`User with id ${id} not found`);
-    if (user.password !== dto.oldPassword)
+    if (user.password !== dto.oldPassword) {
       throw new ForbiddenException('Old password is incorrect');
+    }
 
     user.password = dto.newPassword;
     user.updatedAt = Date.now();
 
-    const { id: userId, role, createdAt, updatedAt } = user;
-    return { id: userId, login: user.login, role, createdAt, updatedAt };
+    const { id: userId, login, role, createdAt, updatedAt } = user;
+    return { id: userId, login, role, createdAt, updatedAt };
   }
 
   deleteUser(id: string): void {
