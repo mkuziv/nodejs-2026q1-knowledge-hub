@@ -5,9 +5,16 @@ import { UsersModule } from './users/users.module';
 import { ArticlesModule } from './articles/articles.module';
 import { CategoryModule } from './categories/categories.module';
 import { CommentsModule } from './comments/comments.module';
+import { PrismaModule } from '../prisma/prisma.module';
 
 @Module({
-  imports: [UsersModule, ArticlesModule, CategoryModule, CommentsModule],
+  imports: [
+    UsersModule,
+    ArticlesModule,
+    CategoryModule,
+    CommentsModule,
+    PrismaModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
