@@ -6,6 +6,7 @@ import { ArticlesModule } from './articles/articles.module';
 import { CategoryModule } from './categories/categories.module';
 import { CommentsModule } from './comments/comments.module';
 import { PrismaModule } from '../prisma/prisma.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { PrismaModule } from '../prisma/prisma.module';
     CategoryModule,
     CommentsModule,
     PrismaModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -7,6 +7,7 @@ import {
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateUserDto, UpdatePasswordDto } from './dto/user-dto';
 import { Role } from '@prisma/client';
+import * as bcrypt from 'bcryptjs';
 
 @Injectable()
 export class UsersService {
@@ -38,9 +39,7 @@ export class UsersService {
       },
     });
 
-    if (!user) {
-      throw new NotFoundException(`User with id ${id} not found`);
-    }
+    if (!user) throw new NotFoundException(`User with id ${id} not found`);
 
     return user;
   }
@@ -55,10 +54,12 @@ export class UsersService {
       throw new BadRequestException('User with this login already exists');
     }
 
+    const hashedPassword = await bcrypt.hash(dto.password, 10);
+
     const user = await this.prisma.user.create({
       data: {
         login: dto.login,
-        password: dto.password,
+        password: hashedPassword,
         role: Role.VIEWER,
       },
       select: {
@@ -75,23 +76,18 @@ export class UsersService {
 
   // UPDATE PASSWORD
   async updatePassword(id: string, dto: UpdatePasswordDto) {
-    const user = await this.prisma.user.findUnique({
-      where: { id },
-    });
+    const user = await this.prisma.user.findUnique({ where: { id } });
 
-    if (!user) {
-      throw new NotFoundException(`User with id ${id} not found`);
-    }
+    if (!user) throw new NotFoundException(`User with id ${id} not found`);
 
-    if (user.password !== dto.oldPassword) {
-      throw new ForbiddenException('Old password is incorrect');
-    }
+    const match = await bcrypt.compare(dto.oldPassword, user.password);
+    if (!match) throw new ForbiddenException('Old password is incorrect');
+
+    const hashedNewPassword = await bcrypt.hash(dto.newPassword, 10);
 
     return this.prisma.user.update({
       where: { id },
-      data: {
-        password: dto.newPassword,
-      },
+      data: { password: hashedNewPassword },
       select: {
         id: true,
         login: true,
@@ -102,34 +98,34 @@ export class UsersService {
     });
   }
 
-  // DELETE USER (Advanced: relations handling)
+  // DELETE USER
   async deleteUser(id: string) {
-    const user = await this.prisma.user.findUnique({
-      where: { id },
-    });
-
-    if (!user) {
-      throw new NotFoundException(`User with id ${id} not found`);
-    }
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw new NotFoundException(`User with id ${id} not found`);
 
     await this.prisma.$transaction(async (tx) => {
-      // delete comments
-      await tx.comment.deleteMany({
-        where: { authorId: id },
-      });
-
-      // detach user from articles
+      await tx.comment.deleteMany({ where: { authorId: id } });
       await tx.article.updateMany({
         where: { authorId: id },
         data: { authorId: null },
       });
-
-      // delete user
-      await tx.user.delete({
-        where: { id },
-      });
+      await tx.user.delete({ where: { id } });
     });
 
     return { message: 'User deleted successfully' };
+  }
+
+  async findByLoginWithPassword(login: string) {
+    return this.prisma.user.findUnique({
+      where: { login },
+      select: {
+        id: true,
+        login: true,
+        password: true,
+        role: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
   }
 }
