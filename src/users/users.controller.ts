@@ -22,15 +22,15 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  findAllUsers(): PublicUser[] {
+  async findAllUsers(): Promise<PublicUser[]> {
     return this.usersService.getUsers();
   }
 
   @Get(':id')
-  findUserById(
+  async findUserById(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
-  ): PublicUser {
-    const user = this.usersService.getUser(id);
+  ): Promise<PublicUser> {
+    const user = await this.usersService.getUser(id);
 
     if (!user) {
       throw new NotFoundException(`User with id ${id} not found`);
@@ -40,24 +40,24 @@ export class UsersController {
   }
 
   @Post()
-  create(@Body() createUserDto: CreateUserDto): PublicUser {
-    const userToReturn = this.usersService.createUser(createUserDto);
+  async create(@Body() createUserDto: CreateUserDto): Promise<PublicUser> {
+    const userToReturn = await this.usersService.createUser(createUserDto);
     return userToReturn;
   }
 
   @Put(':id')
-  updatePassword(
+  async updatePassword(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Body() dto: UpdatePasswordDto,
-  ): PublicUser {
+  ): Promise<PublicUser> {
     return this.usersService.updatePassword(id, dto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  deleteUser(
+  async deleteUser(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
-  ): void {
-    this.usersService.deleteUser(id);
+  ): Promise<void> {
+    await this.usersService.deleteUser(id);
   }
 }

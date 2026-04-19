@@ -1,6 +1,10 @@
 import { IsString, IsEnum, IsOptional } from 'class-validator';
-import { UserRole } from '../users.model';
 
+enum UserRole {
+  ADMIN = 'admin',
+  EDITOR = 'editor',
+  VIEWER = 'viewer',
+}
 export class CreateUserDto {
   @IsString()
   login: string;

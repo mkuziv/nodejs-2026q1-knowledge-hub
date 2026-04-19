@@ -4,8 +4,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { CreateUserDto, UpdatePasswordDto } from './dto/user-dto';
+import { Role } from '@prisma/client';
 
 @Injectable()
 export class UsersService {
@@ -58,7 +59,7 @@ export class UsersService {
       data: {
         login: dto.login,
         password: dto.password,
-        role: dto.role ?? 'VIEWER',
+        role: Role.VIEWER,
       },
       select: {
         id: true,
