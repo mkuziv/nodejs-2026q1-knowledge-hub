@@ -1,7 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Category } from './categories.model';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/category-dto';
 import { randomUUID } from 'crypto';
+import { NotFoundError } from '../common/errors/custom-errors';
 
 @Injectable()
 export class CategoryService {
@@ -13,8 +14,7 @@ export class CategoryService {
 
   getCategory(id: string): Category {
     const category = this.categories.find((c) => c.id === id);
-    if (!category)
-      throw new NotFoundException(`Category with id ${id} not found`);
+    if (!category) throw new NotFoundError(`Category with id ${id} not found`);
     return category;
   }
 
@@ -32,8 +32,7 @@ export class CategoryService {
 
   updateCategory(id: string, dto: UpdateCategoryDto): Category {
     const category = this.categories.find((c) => c.id === id);
-    if (!category)
-      throw new NotFoundException(`Category with id ${id} not found`);
+    if (!category) throw new NotFoundError(`Category with id ${id} not found`);
 
     Object.assign(category, dto, { updatedAt: Date.now() });
     return category;
@@ -42,7 +41,7 @@ export class CategoryService {
   deleteCategory(id: string): void {
     const index = this.categories.findIndex((c) => c.id === id);
     if (index === -1)
-      throw new NotFoundException(`Category with id ${id} not found`);
+      throw new NotFoundError(`Category with id ${id} not found`);
     this.categories.splice(index, 1);
   }
 }

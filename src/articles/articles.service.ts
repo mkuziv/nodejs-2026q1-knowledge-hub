@@ -1,8 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Article, ArticleStatus } from './articles.model';
 import { randomUUID } from 'crypto';
 import { CreateArticleDto, UpdateArticleDto } from './dto/article-dto';
 import { CategoryService } from '../categories/categories.service';
+import { NotFoundError } from '../common/errors/custom-errors';
 
 @Injectable()
 export class ArticlesService {
@@ -33,15 +34,14 @@ export class ArticlesService {
 
   getArticle(id: string): Article {
     const article = this.articles.find((a) => a.id === id);
-    if (!article)
-      throw new NotFoundException(`Article with id ${id} not found`);
+    if (!article) throw new NotFoundError(`Article with id ${id} not found`);
     return article;
   }
 
   createArticle(dto: CreateArticleDto): Article {
     const category = this.categoryService.getCategory(dto.categoryId);
     if (!category) {
-      throw new NotFoundException('Category not found');
+      throw new NotFoundError('Category not found');
     }
 
     const newArticle: Article = {
@@ -62,13 +62,12 @@ export class ArticlesService {
 
   updateArticle(id: string, dto: UpdateArticleDto): Article {
     const article = this.articles.find((a) => a.id === id);
-    if (!article)
-      throw new NotFoundException(`Article with id ${id} not found`);
+    if (!article) throw new NotFoundError(`Article with id ${id} not found`);
 
     if (dto.categoryId) {
       const category = this.categoryService.getCategory(dto.categoryId); // Перевіряємо категорію
       if (!category) {
-        throw new NotFoundException('Category not found');
+        throw new NotFoundError('Category not found');
       }
     }
 
@@ -79,7 +78,7 @@ export class ArticlesService {
   deleteArticle(id: string): void {
     const index = this.articles.findIndex((a) => a.id === id);
     if (index === -1)
-      throw new NotFoundException(`Article with id ${id} not found`);
+      throw new NotFoundError(`Article with id ${id} not found`);
     this.articles.splice(index, 1);
   }
 

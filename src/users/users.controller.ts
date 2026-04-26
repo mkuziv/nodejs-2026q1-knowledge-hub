@@ -2,7 +2,6 @@ import {
   Controller,
   Get,
   Param,
-  NotFoundException,
   ParseUUIDPipe,
   Body,
   Post,
@@ -15,6 +14,7 @@ import { UsersService } from './users.service';
 import { CreateUserDto, UpdatePasswordDto } from './dto/user-dto';
 import { PublicUser } from './users.model';
 import { ApiTags } from '@nestjs/swagger';
+import { NotFoundError } from 'src/common/errors/custom-errors';
 
 @ApiTags('users')
 @Controller('user')
@@ -33,7 +33,7 @@ export class UsersController {
     const user = await this.usersService.getUser(id);
 
     if (!user) {
-      throw new NotFoundException(`User with id ${id} not found`);
+      throw new NotFoundError(`User with id ${id} not found`);
     }
 
     return user;

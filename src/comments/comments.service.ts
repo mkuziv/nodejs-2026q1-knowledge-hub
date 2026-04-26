@@ -1,12 +1,9 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, BadRequestException } from '@nestjs/common';
 import { Comment } from './comments.model';
 import { randomUUID } from 'crypto';
 import { CreateCommentDto, UpdateCommentDto } from './dto/comment-dto';
 import { ArticlesService } from '../articles/articles.service';
+import { NotFoundError } from 'src/common/errors/custom-errors';
 
 @Injectable()
 export class CommentsService {
@@ -20,8 +17,7 @@ export class CommentsService {
 
   getComment(id: string): Comment {
     const comment = this.comments.find((c) => c.id === id);
-    if (!comment)
-      throw new NotFoundException(`Comment with id ${id} not found`);
+    if (!comment) throw new NotFoundError(`Comment with id ${id} not found`);
     return comment;
   }
 
@@ -47,8 +43,7 @@ export class CommentsService {
 
   async updateComment(id: string, dto: UpdateCommentDto): Promise<Comment> {
     const comment = this.comments.find((c) => c.id === id);
-    if (!comment)
-      throw new NotFoundException(`Comment with id ${id} not found`);
+    if (!comment) throw new NotFoundError(`Comment with id ${id} not found`);
 
     Object.assign(comment, dto, { updatedAt: Date.now() });
     return comment;
@@ -57,7 +52,7 @@ export class CommentsService {
   deleteComment(id: string): void {
     const index = this.comments.findIndex((c) => c.id === id);
     if (index === -1)
-      throw new NotFoundException(`Comment with id ${id} not found`);
+      throw new NotFoundError(`Comment with id ${id} not found`);
     this.comments.splice(index, 1);
   }
 

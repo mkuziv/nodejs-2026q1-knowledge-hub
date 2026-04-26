@@ -1,13 +1,9 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateUserDto, UpdatePasswordDto } from './dto/user-dto';
 import { Role } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
+import { ForbiddenError, NotFoundError } from '../common/errors/custom-errors';
 
 @Injectable()
 export class UsersService {
@@ -39,7 +35,7 @@ export class UsersService {
       },
     });
 
-    if (!user) throw new NotFoundException(`User with id ${id} not found`);
+    if (!user) throw new NotFoundError(`User with id ${id} not found`);
 
     return user;
   }
@@ -78,10 +74,10 @@ export class UsersService {
   async updatePassword(id: string, dto: UpdatePasswordDto) {
     const user = await this.prisma.user.findUnique({ where: { id } });
 
-    if (!user) throw new NotFoundException(`User with id ${id} not found`);
+    if (!user) throw new NotFoundError(`User with id ${id} not found`);
 
     const match = await bcrypt.compare(dto.oldPassword, user.password);
-    if (!match) throw new ForbiddenException('Old password is incorrect');
+    if (!match) throw new ForbiddenError('Old password is incorrect');
 
     const hashedNewPassword = await bcrypt.hash(dto.newPassword, 10);
 
@@ -101,7 +97,7 @@ export class UsersService {
   // DELETE USER
   async deleteUser(id: string) {
     const user = await this.prisma.user.findUnique({ where: { id } });
-    if (!user) throw new NotFoundException(`User with id ${id} not found`);
+    if (!user) throw new NotFoundError(`User with id ${id} not found`);
 
     await this.prisma.$transaction(async (tx) => {
       await tx.comment.deleteMany({ where: { authorId: id } });

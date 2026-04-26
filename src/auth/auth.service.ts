@@ -1,13 +1,10 @@
-import {
-  Injectable,
-  BadRequestException,
-  ForbiddenException,
-} from '@nestjs/common';
+import { Injectable, BadRequestException } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 import { CreateUserDto } from '../users/dto/user-dto';
 import { LoginDto } from './dto/login.dto';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
+import { ForbiddenError } from '../common/errors/custom-errors';
 
 @Injectable()
 export class AuthService {
@@ -23,10 +20,10 @@ export class AuthService {
 
   async login(dto: LoginDto) {
     const user = await this.usersService.findByLoginWithPassword(dto.login);
-    if (!user) throw new ForbiddenException('Invalid credentials');
+    if (!user) throw new ForbiddenError('Invalid credentials');
 
     const passwordMatches = await bcrypt.compare(dto.password, user.password);
-    if (!passwordMatches) throw new ForbiddenException('Invalid credentials');
+    if (!passwordMatches) throw new ForbiddenError('Invalid credentials');
 
     const payload = { userId: user.id, login: user.login, role: user.role };
 
@@ -70,7 +67,7 @@ export class AuthService {
 
       return { accessToken, refreshToken: newRefreshToken };
     } catch (err) {
-      throw new ForbiddenException('Invalid or expired refresh token');
+      throw new ForbiddenError('Invalid or expired refresh token');
     }
   }
 }

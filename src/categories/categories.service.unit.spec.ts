@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { CategoryService } from './categories.service';
-import { NotFoundException } from '@nestjs/common';
+import { NotFoundError } from '../common/errors/custom-errors';
 
 describe('CategoryService', () => {
   let service: CategoryService;
@@ -44,7 +44,7 @@ describe('CategoryService', () => {
   });
 
   it('should throw if category not found', () => {
-    expect(() => service.getCategory('wrong')).toThrow(NotFoundException);
+    expect(() => service.getCategory('wrong')).toThrow(NotFoundError);
   });
 
   // ---------------- UPDATE ----------------
@@ -64,7 +64,7 @@ describe('CategoryService', () => {
 
   it('should throw on update if not found', () => {
     expect(() => service.updateCategory('wrong', { name: 'x' } as any)).toThrow(
-      NotFoundException,
+      NotFoundError,
     );
   });
 
@@ -82,6 +82,6 @@ describe('CategoryService', () => {
   });
 
   it('should throw on delete if not found', () => {
-    expect(() => service.deleteCategory('wrong')).toThrow(NotFoundException);
+    expect(() => service.deleteCategory('wrong')).toThrow(NotFoundError);
   });
 });

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ArticlesService } from './articles.service';
 import { ArticleStatus } from './articles.model';
-import { NotFoundException } from '@nestjs/common';
+import { NotFoundError } from '../common/errors/custom-errors';
 
 describe('ArticlesService', () => {
   let service: ArticlesService;
@@ -54,7 +54,7 @@ describe('ArticlesService', () => {
         content: 'Content',
         categoryId: 'wrong',
       }),
-    ).toThrow(NotFoundException);
+    ).toThrow(NotFoundError);
   });
 
   it('should assign tags correctly', () => {
@@ -180,7 +180,7 @@ describe('ArticlesService', () => {
   });
 
   it('should throw if article not found', () => {
-    expect(() => service.getArticle('wrong')).toThrow(NotFoundException);
+    expect(() => service.getArticle('wrong')).toThrow(NotFoundError);
   });
 
   // ---------------- UPDATE ----------------
@@ -206,7 +206,7 @@ describe('ArticlesService', () => {
 
   it('should throw if update article not found', () => {
     expect(() => service.updateArticle('wrong', { title: 'x' })).toThrow(
-      NotFoundException,
+      NotFoundError,
     );
   });
 
@@ -219,7 +219,7 @@ describe('ArticlesService', () => {
     } as any);
 
     expect(() => service.updateArticle('1', { categoryId: 'wrong' })).toThrow(
-      NotFoundException,
+      NotFoundError,
     );
   });
 
@@ -234,7 +234,7 @@ describe('ArticlesService', () => {
   });
 
   it('should throw if delete not found', () => {
-    expect(() => service.deleteArticle('wrong')).toThrow(NotFoundException);
+    expect(() => service.deleteArticle('wrong')).toThrow(NotFoundError);
   });
 
   // ---------------- EDGE CASE ----------------

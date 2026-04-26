@@ -8,13 +8,10 @@ vi.mock('bcryptjs', () => ({
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from './users.service';
 import { PrismaService } from '../../prisma/prisma.service';
-import {
-  BadRequestException,
-  ForbiddenException,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
+import { ForbiddenError, NotFoundError } from '../common/errors/custom-errors';
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -129,7 +126,7 @@ describe('UsersService', () => {
   it('should throw if user not found', async () => {
     prismaMock.user.findUnique.mockResolvedValue(null);
 
-    await expect(service.getUser('1')).rejects.toThrow(NotFoundException);
+    await expect(service.getUser('1')).rejects.toThrow(NotFoundError);
   });
 
   // ---------------- UPDATE PASSWORD ----------------
@@ -168,7 +165,7 @@ describe('UsersService', () => {
         oldPassword: 'wrong',
         newPassword: 'newpassword',
       }),
-    ).rejects.toThrow(ForbiddenException);
+    ).rejects.toThrow(ForbiddenError);
   });
 
   it('should throw if user not found on update', async () => {
@@ -179,7 +176,7 @@ describe('UsersService', () => {
         oldPassword: 'old',
         newPassword: 'newpassword',
       }),
-    ).rejects.toThrow(NotFoundException);
+    ).rejects.toThrow(NotFoundError);
   });
 
   // ---------------- DELETE USER ----------------
@@ -216,7 +213,7 @@ describe('UsersService', () => {
   it('should throw if user not found on delete', async () => {
     prismaMock.user.findUnique.mockResolvedValue(null);
 
-    await expect(service.deleteUser('1')).rejects.toThrow(NotFoundException);
+    await expect(service.deleteUser('1')).rejects.toThrow(NotFoundError);
   });
 
   // ---------------- FIND BY LOGIN ----------------

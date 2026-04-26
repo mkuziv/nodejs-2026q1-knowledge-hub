@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { AuthService } from './auth.service';
-import { ForbiddenException, BadRequestException } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
+import { ForbiddenError } from '../common/errors/custom-errors';
 
 vi.mock('bcryptjs');
 
@@ -44,7 +45,7 @@ describe('AuthService', () => {
 
     await expect(
       service.login({ login: 'test', password: '123' } as any),
-    ).rejects.toThrow(ForbiddenException);
+    ).rejects.toThrow(ForbiddenError);
   });
 
   it('should throw if password is incorrect', async () => {
@@ -59,7 +60,7 @@ describe('AuthService', () => {
 
     await expect(
       service.login({ login: 'test', password: '123' } as any),
-    ).rejects.toThrow(ForbiddenException);
+    ).rejects.toThrow(ForbiddenError);
   });
 
   it('should return tokens on valid login', async () => {
@@ -101,7 +102,7 @@ describe('AuthService', () => {
       throw new Error('invalid');
     });
 
-    await expect(service.refresh('token')).rejects.toThrow(ForbiddenException);
+    await expect(service.refresh('token')).rejects.toThrow(ForbiddenError);
   });
 
   it('should return new tokens on valid refresh', async () => {
