@@ -2,9 +2,12 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { AppLogger } from './common/logger/logger';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, {
+    logger: new AppLogger(),
+  });
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -13,6 +16,7 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
     }),
   );
+
 
   const options = new DocumentBuilder()
     .setTitle('Knowledge Hub API')
@@ -28,5 +32,15 @@ async function bootstrap() {
   SwaggerModule.setup('doc', app, document);
 
   await app.listen(4000);
+
+  process.on('uncaughtException', (err) => {
+    console.error('🔥 Uncaught Exception:', err);
+    process.exit(1);
+  });
+
+  process.on('unhandledRejection', (reason) => {
+    console.error('🔥 Unhandled Rejection:', reason);
+    process.exit(1);
+  });
 }
 bootstrap();
