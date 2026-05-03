@@ -9,10 +9,13 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const res = ctx.getResponse<Response>();
 
     const isCustom = exception instanceof BaseError;
-
     const statusCode = isCustom ? exception.statusCode : 500;
 
     console.error('🔥 ERROR:', exception);
+
+    if (statusCode === 429) {
+      res.setHeader('Retry-After', '60');
+    }
 
     return res.status(statusCode).json({
       statusCode,
