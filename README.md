@@ -82,3 +82,9 @@ npm run format
 Press <kbd>F5</kbd> to debug.
 
 For more information, visit: https://code.visualstudio.com/docs/editor/debugging
+
+### Get Gemini API key
+1. Open Google AI Studio
+2. Login with Google account
+3. Create API key
+4. Copy key into .env
