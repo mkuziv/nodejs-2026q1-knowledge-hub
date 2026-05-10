@@ -1,4 +1,5 @@
 // dto/article-dto.ts
+
 import {
   IsString,
   IsEnum,
@@ -7,7 +8,7 @@ import {
   IsNotEmpty,
   IsUUID,
 } from 'class-validator';
-import { ArticleStatus } from '../articles.model';
+import { ArticleStatus } from '@prisma/client';
 
 export class CreateArticleDto {
   @IsString()

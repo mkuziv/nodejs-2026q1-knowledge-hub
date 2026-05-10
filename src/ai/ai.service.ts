@@ -4,9 +4,11 @@ import { GeminiService } from './gemini/gemini.service';
 import { AiCacheService } from './cache/ai-cache.service';
 import { AiRateLimitService } from './rate-limit/ai-rate-limit.service';
 import { AiUsageService } from './usage/ai-usage.service';
+
 import { summarizePrompt } from './prompts/summarize.prompt';
 import { translatePrompt } from './prompts/translate.prompt';
 import { analyzePrompt } from './prompts/analyze.prompt';
+
 import {
   AnalyzeArticleRequest,
   AnalyzeArticleResponse,
@@ -35,7 +37,7 @@ export class AiService {
   ): Promise<SummarizeArticleResponse> {
     this.rate.check(this.limit);
 
-    const article = this.articles.getArticle(id);
+    const article = await this.articles.getArticle(id);
 
     const key = `sum:${id}:${maxLength}:${article.updatedAt}`;
     const cached = this.cache.get(key);
@@ -64,7 +66,7 @@ export class AiService {
   ): Promise<TranslateArticleResponse> {
     this.rate.check(this.limit);
 
-    const article = this.articles.getArticle(id);
+    const article = await this.articles.getArticle(id);
 
     const key = `tr:${id}:${dto.targetLanguage}:${article.updatedAt}`;
     const cached = this.cache.get(key);
@@ -92,7 +94,7 @@ export class AiService {
   ): Promise<AnalyzeArticleResponse> {
     this.rate.check(this.limit);
 
-    const article = this.articles.getArticle(id);
+    const article = await this.articles.getArticle(id);
 
     const task = dto.task || 'review';
 

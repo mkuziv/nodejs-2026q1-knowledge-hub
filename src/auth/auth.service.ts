@@ -6,6 +6,12 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { ForbiddenError } from '../common/errors/custom-errors';
 
+interface JwtPayload {
+  userId: string;
+  login: string;
+  role: string;
+}
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -25,17 +31,21 @@ export class AuthService {
     const passwordMatches = await bcrypt.compare(dto.password, user.password);
     if (!passwordMatches) throw new ForbiddenError('Invalid credentials');
 
-    const payload = { userId: user.id, login: user.login, role: user.role };
+    const payload: JwtPayload = {
+      userId: user.id,
+      login: user.login,
+      role: user.role,
+    };
 
     const accessToken = this.jwtService.sign(payload, {
-      secret: process.env.JWT_SECRET_KEY,
-      expiresIn: process.env.TOKEN_EXPIRE_TIME || '1h',
-    });
+      secret: process.env.JWT_SECRET_KEY!,
+      expiresIn: process.env.TOKEN_EXPIRE_TIME ?? '1h',
+    } as any);
 
     const refreshToken = this.jwtService.sign(payload, {
-      secret: process.env.JWT_SECRET_REFRESH_KEY,
-      expiresIn: process.env.TOKEN_REFRESH_EXPIRE_TIME || '24h',
-    });
+      secret: process.env.JWT_SECRET_REFRESH_KEY!,
+      expiresIn: process.env.TOKEN_REFRESH_EXPIRE_TIME ?? '24h',
+    } as any);
 
     return { accessToken, refreshToken };
   }
@@ -45,11 +55,11 @@ export class AuthService {
       throw new BadRequestException('No refresh token provided');
 
     try {
-      const payload = this.jwtService.verify(refreshToken, {
-        secret: process.env.JWT_SECRET_REFRESH_KEY,
+      const payload = this.jwtService.verify<JwtPayload>(refreshToken, {
+        secret: process.env.JWT_SECRET_REFRESH_KEY!,
       });
 
-      const newPayload = {
+      const newPayload: JwtPayload = {
         userId: payload.userId,
         login: payload.login,
         role: payload.role,
@@ -58,12 +68,12 @@ export class AuthService {
       const accessToken = this.jwtService.sign(newPayload, {
         secret: process.env.JWT_SECRET_KEY,
         expiresIn: process.env.TOKEN_EXPIRE_TIME || '1h',
-      });
+      } as any);
 
       const newRefreshToken = this.jwtService.sign(newPayload, {
         secret: process.env.JWT_SECRET_REFRESH_KEY,
         expiresIn: process.env.TOKEN_REFRESH_EXPIRE_TIME || '24h',
-      });
+      } as any);
 
       return { accessToken, refreshToken: newRefreshToken };
     } catch (err) {
