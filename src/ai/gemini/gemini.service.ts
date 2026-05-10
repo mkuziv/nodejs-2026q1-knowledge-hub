@@ -1,38 +1,45 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+
+import { GoogleGenAI } from '@google/genai';
 
 @Injectable()
 export class GeminiService {
-  private readonly apiKey = process.env.GEMINI_API_KEY;
-  private readonly baseUrl = process.env.GEMINI_API_BASE_URL;
-  private readonly model = process.env.GEMINI_MODEL;
+  private readonly ai = new GoogleGenAI({
+    apiKey: process.env.GEMINI_API_KEY,
+  });
 
-  async generate(prompt: string, retries = 3): Promise<string> {
+  private readonly model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
+
+  private readonly embeddingModel =
+    process.env.GEMINI_EMBEDDING_MODEL || 'text-embedding-004';
+
+  async generate(prompt: string): Promise<string> {
     try {
-      const res = await fetch(
-        `${this.baseUrl}/v1beta/models/${this.model}:generateContent?key=${this.apiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-          }),
-        },
-      );
+      const response = await this.ai.models.generateContent({
+        model: this.model,
+        contents: prompt,
+      });
 
-      if (!res.ok) {
-        if (res.status === 429 && retries > 0) {
-          await new Promise((r) => setTimeout(r, 500));
-          return this.generate(prompt, retries - 1);
-        }
+      return response.text || '';
+    } catch (error) {
+      console.error(error);
 
-        throw new Error(`Gemini error: ${res.status}`);
-      }
+      throw new ServiceUnavailableException('Gemini API unavailable');
+    }
+  }
 
-      const data = await res.json();
+  async embed(text: string): Promise<number[]> {
+    try {
+      const response = await this.ai.models.embedContent({
+        model: this.embeddingModel,
+        contents: text,
+      });
 
-      return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    } catch (e) {
-      throw new Error('Gemini service unavailable');
+      return response.embeddings?.[0]?.values || [];
+    } catch (error) {
+      console.error(error);
+
+      throw new ServiceUnavailableException('Gemini API unavailable');
     }
   }
 }
